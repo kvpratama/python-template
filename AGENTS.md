@@ -1,18 +1,22 @@
 ## Project Overview
 
-### TODO
+TODO
 
 ---
 
 ## Tech Stack
 
-### TODO
+- **Runtime**: Python 3.14+
+- **Orchestration**: [LangGraph](https://github.com/langchain-ai/langgraph) & [Deep Agents](https://github.com/langchain-ai/deepagents)
+- **Execution**: `langchain-modal` (`ModalSandbox`) for sandboxed shell execution in ephemeral Modal microVMs
+- **Models**: Anthropic (default), OpenAI, or Google GenAI via LangChain `init_chat_model`
+- **Environment**: `uv` for dependency management, `pydantic-settings` for configuration
 
 ---
 
 ## Project Structure
 
-### TODO
+TODO
 
 ---
 
@@ -44,14 +48,14 @@ uv add --dev <package>
 ## Code Conventions
 
 ### General
-- Python **3.12+** minimum.
-- **Async-first where applicable** — use `async def` for all FastAPI route handlers and any I/O-bound functions (DB calls, LLM calls).
+- Python **3.14+** minimum.
+- **Async-first where applicable** — use `async def` for I/O-bound functions (Modal sandbox calls, LLM calls, file operations).
 - **Strict type hints** on every function signature, including return types. No bare `Any` unless unavoidable.
 - **Docstrings on every function and class** using Google-style format.
 
 ### Environment Variables
 - All secrets and configuration come from `.env` via `python-dotenv`.
-- Access config only through the `Settings` object in `src/core/config.py` (Pydantic `BaseSettings`).
+- Access config only through the `Settings` object in `config.py` (Pydantic `BaseSettings`).
 - Never hardcode secrets, API keys, or connection strings.
 
 ---
@@ -61,10 +65,10 @@ uv add --dev <package>
 - Test runner: `uv run pytest`
 - Always follow Red–Green–Refactor TDD
 - Use `pytest-asyncio` with `asyncio_mode = "auto"` in `pyproject.toml`.
-- **Tests are co-located with their target** — a test for `nodes/retriever.py` lives at `nodes/retriever_test.py`, not in a separate `tests/` directory.
+- **Tests are co-located with their target** — a test for `config.py` lives at `config_test.py`, a test for `runtime/workspace.py` lives at `runtime/workspace_test.py`, not in a separate `tests/` directory.
 - Test files are named `<module>_test.py` and live in the same directory as the module they test.
-- Mock all external services (Supabase, OpenAI) in unit tests — never hit live APIs in tests.
-- Integration tests that require a live DB are marked `@pytest.mark.integration` and skipped by default.
+- Mock all external services (Modal, Anthropic/OpenAI/Google) in unit tests — never hit live APIs in tests.
+- Integration tests that require a live sandbox are marked `@pytest.mark.integration` and skipped by default.
 - Shared fixtures live in `conftest.py` at the project root (or a local `conftest.py` for directory-scoped fixtures).
 
 ---
@@ -78,6 +82,5 @@ Ruff is the single tool for both linting and formatting.
 ## What NOT to Do
 
 - Do not commit `.env` (it is in `.gitignore`)
-- Do not instantiate the Supabase client outside `src/db/client.py`
 - Do not use `pip install` — always use `uv add`
 - Do not use bare `except:` — always catch specific exceptions
